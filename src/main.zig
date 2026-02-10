@@ -11,14 +11,19 @@ pub fn main() !void {
     if (destinations.len == 0) {
         return;
     }
-    const dest = destinations[0];
-    var client = try zmidi.MidiThroughput.init("App", "Output 1", dest);
-
-    const msg = zmidi.midiMsg(0, 5, 120);
-    while (true) {
-        try client.handleMidi(msg);
-        std.Thread.sleep(std.time.ns_per_ms * 300);
+    _ = try devices.getEndpointByName(alloc, "NControl");
+    for (destinations) |dest| {
+        const name = try devices.getEndpointName(alloc, dest);
+        std.log.info("name is {s}", .{name});
     }
+    // const dest = destinations[0];
+    // var client = try zmidi.MidiThroughput.init("App", "Output 1", dest);
+    //
+    // const msg = zmidi.midiMsg(0, 5, 120);
+    // while (true) {
+    //     try client.handleMidi(msg);
+    //     std.Thread.sleep(std.time.ns_per_ms * 300);
+    // }
     // const sources = try coremidi.devices.availSources(alloc);
     // std.log.info("found {d}", .{sources.len});
 }

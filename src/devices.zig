@@ -101,6 +101,27 @@ pub fn availDestinations(alloc: Allocator) ![]c.MIDIEndpointRef {
     return try list.toOwnedSlice(alloc);
 }
 
+pub fn getEndpointByName(alloc: Allocator, name: []const u8) !c.MIDIEndpointRef {
+    const count = countDestinations();
+
+    for (0..count) |idx| {
+        const source = getDestination(idx) catch continue;
+        const end_name = getEndpointName(alloc, source) catch continue;
+        if (std.mem.eql(u8, name, end_name)) {
+            return source;
+        }
+    }
+    return error.NotFound;
+}
+
+pub fn getEndpointName(alloc: Allocator, endpoint: c.MIDIEndpointRef) ![]const u8 {
+    var name_ref: c.CFStringRef = undefined;
+    try utils.cTry(c.MIDIObjectGetStringProperty(endpoint, c.kMIDIPropertyName, &name_ref));
+    defer c.CFRelease(name_ref);
+
+    return try utils.cfStrConvert(alloc, name_ref);
+}
+
 pub const Source = struct {
     source: c.MIDIEndpointRef,
     name: c.CFStringRef,
